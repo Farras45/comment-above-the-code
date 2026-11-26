@@ -12,8 +12,17 @@ const BEATS: string[] = [
   "He leaves it milk now.",
 ];
 
+function buildLine(beats: string[]): string {
+  for (const beat of beats) {
+    if (beat.length < 1) {
+      throw new Error("each beat must be non-empty");
+    }
+  }
+  return beats.join(" ");
+}
+
 function buildEntry(): string {
-  const line = BEATS.join(" ");
+  const line = buildLine(BEATS);
   if (line.length < 1 || line.length > 200) {
     throw new Error(`entry is ${line.length} chars; gate allows 1-200`);
   }
@@ -23,6 +32,16 @@ function buildEntry(): string {
   return line;
 }
 
+function writeEntry(outDir: string, line: string): void {
+  if (line.length < 1 || line.length > 200) {
+    throw new Error(`entry is ${line.length} chars; gate allows 1-200`);
+  }
+  if (/\n/.test(line) || line.trim() !== line) {
+    throw new Error("entry must be a single non-blank line");
+  }
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "entry.txt"), line, { encoding: "utf8" });
+}
+
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), buildEntry(), { encoding: "utf8" });
+writeEntry(outputDir, buildEntry());
